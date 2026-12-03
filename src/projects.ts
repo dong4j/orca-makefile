@@ -23,6 +23,8 @@ export type Checkout = {
   terminalWorkspaceId?: string
 }
 
+export type ProjectCheckouts = { items: Checkout[]; activeCheckoutKey: string | null }
+
 export type Catalog = {
   view: CatalogView
   projects: Map<string, Project>
@@ -169,7 +171,7 @@ async function getGitWorktrees(roots: string[], signal: AbortSignal): Promise<Gi
 }
 
 /** Orca terminal IDs come only from the catalog and are joined on the real checkout path. */
-export async function getCheckouts(project: Project, activeId: string | undefined, signal: AbortSignal) {
+export async function getCheckouts(project: Project, activeId: string | undefined, signal: AbortSignal): Promise<ProjectCheckouts> {
   if (!project.view.local) throw new Error('首版只支持 Orca 插件宿主机上的项目。')
   const projectRoot = await directory(project.path)
   const workspacePaths = await Promise.all(project.workspaces.map(async (row) => ({

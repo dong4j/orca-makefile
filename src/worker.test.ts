@@ -83,7 +83,10 @@ test('ordinary files and recursive includes are indexed without executing Make s
     const scan = await worker.request('makefile.scan', { projectKey, checkoutKey })
     assert.deepEqual(scan.files.map(({ path }) => path), ['docs/GNUmakefile', 'src with spaces/Makefile.ci'])
     const ref = { projectKey, checkoutKey, file: scan.files[1] }
-    const result = await worker.request('makefile.targets', ref)
+    const [docs, makefile] = await worker.request('makefile.targets', { projectKey, checkoutKey, files: scan.files })
+    assert.equal(docs.contents?.targets[0]?.name, 'unrelated')
+    const result = makefile.contents
+    assert.ok(result)
     assert.deepEqual(result.targets.map(({ name }) => name), ['first', 'second', 'third', 'included', 'nested', 'literal-file', 'globbed', 'last', 'phony-only'])
     assert.equal(result.targets[0].note, 'A preceding note')
     assert.deepEqual(result.targets[3], { name: 'included', note: 'Included', source: 'src with spaces/frags/extra.mk', line: 1 })
@@ -101,6 +104,9 @@ test('ordinary files and recursive includes are indexed without executing Make s
     assert.equal(answer.focused, true)
     assert.match(JSON.stringify(host.callsOf('terminal.create')), /folder-id.*manual-goal/)
     await rm(join(cwd, 'Makefile.ci'))
+    const [stillPresent, removed] = await worker.request('makefile.targets', { projectKey, checkoutKey, files: scan.files })
+    assert.equal(stillPresent.contents?.targets[0]?.name, 'unrelated')
+    assert.equal(removed.contents, null)
     await assert.rejects(worker.request('makefile.run', { ...ref, target: 'first', manual: true }), /已删除/)
     assert.equal(host.callsOf('terminal.create').length, 1)
     assert.deepEqual(worker.refusals, [])
@@ -148,9 +154,9 @@ test('uses each actual Git checkout, excludes nested roots and rejects a stale w
       const files = await worker.request('makefile.scan', scope)
       assert.deepEqual(files.files.map(({ path }) => path), ['Makefile'])
       const ref = { ...scope, file: files.files[0], target: 'same', manual: false }
-      const targets = await worker.request('makefile.targets', ref)
+      const [indexed] = await worker.request('makefile.targets', { ...scope, files: files.files })
       const marker = ['FIXTURE_MAIN', 'FIXTURE_LINKED', 'FIXTURE_DETACHED'][index]
-      assert.equal(targets.targets[0].note, marker)
+      assert.equal(indexed.contents?.targets[0]?.note, marker)
       assert.equal(host.callsOf('terminal.create').length, index)
       const untrusted = { ...ref, workspaceId: 'wrong-host-id', command: 'invalid', argv: ['invalid'] }
       const answer = await worker.request('makefile.run', untrusted)

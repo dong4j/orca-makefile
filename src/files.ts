@@ -67,7 +67,10 @@ export async function scanMakefiles(scope: Scope, signal: AbortSignal) {
       skipped++
     }
   }
-  files.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }))
+  files.sort((a, b) => {
+    const rank = (path: string) => path === 'Makefile' ? 0 : path.includes(sep) ? 2 : 1
+    return rank(a.path) - rank(b.path) || a.path.localeCompare(b.path, undefined, { numeric: true })
+  })
   return { files, skipped }
 }
 
