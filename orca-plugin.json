@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 2,
+  "id": "makefile",
+  "name": "Makefile",
+  "version": "0.1.0",
+  "description": "浏览本机 Orca 项目中的 Makefile，在专用 Orca 终端运行目标。",
+  "repository": "https://github.com/dong4j/orca-makefile",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.287"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "makefile",
+        "title": "Makefile",
+        "icon": "hammer",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "terminal:send" },
+    { "kind": "workspace:write" }
+  ]
+}
