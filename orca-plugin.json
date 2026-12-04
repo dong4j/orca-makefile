@@ -2,10 +2,14 @@
   "manifestVersion": 2,
   "id": "makefile",
   "name": "Makefile",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "浏览本机 Orca 项目中的 Makefile，在专用 Orca 终端运行目标。",
   "repository": "https://github.com/dong4j/orca-makefile",
   "license": "MIT",
+  "cover": {
+    "path": "assets/cover.webp",
+    "alt": "Makefile 深色面板左侧显示示例项目的主检出、链接工作树与普通文件夹，右侧列出各 Makefile 的目标和说明。"
+  },
   "engines": {
     "orca": ">=1.4.287"
   },
